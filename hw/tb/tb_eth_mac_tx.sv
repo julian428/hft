@@ -8,19 +8,19 @@ module tb_eth_mac_tx ();
   logic [7:0] t_data = 0;
   logic       t_last = 0;
   logic       t_ready;
-  logic rgmii_ctl;
-  logic rgmii_clk;
+  logic       rgmii_ctl;
+  logic       rgmii_clk;
 
   eth_mac_tx dut (
-    .aclk(aclk),
-    .t_valid(t_valid),
-    .t_last(t_last),
+    .aclk    (aclk),
+    .t_valid (t_valid),
+    .t_last  (t_last),
     .areset_n(1'b1),
-    .t_data(t_data),
-    .t_ready(t_ready),
-    .tx_data(rgmii_txd),
-    .tx_ctl(rgmii_ctl),
-    .tx_clk(rgmii_clk)
+    .t_data  (t_data),
+    .t_ready (t_ready),
+    .tx_data (rgmii_txd),
+    .tx_ctl  (rgmii_ctl),
+    .tx_clk  (rgmii_clk)
   );
 
   always #4 aclk = ~aclk;
@@ -40,19 +40,19 @@ module tb_eth_mac_tx ();
 
   task automatic recieve_rgmii_frame();
     t_valid <= 1;
-    t_last <= 0;
-    t_data <= frame[0];
+    t_last  <= 0;
+    t_data  <= frame[0];
     for (int i = 1; i < 18;) begin
       @(posedge aclk);
-      if(t_ready) begin
-        if(i == 17) t_last <= 1;
+      if (t_ready) begin
+        if (i == 17) t_last <= 1;
         t_data <= frame[i++];
       end
     end
-    
+
     @(posedge aclk);
     t_valid <= 0;
-    t_last <= 0;
+    t_last  <= 0;
   endtask
 
   int tx_count = 0;
@@ -66,7 +66,7 @@ module tb_eth_mac_tx ();
 
   initial begin
     repeat (20) @(posedge aclk);
-    
+
     recieve_rgmii_frame();
 
     repeat (100) @(posedge aclk);

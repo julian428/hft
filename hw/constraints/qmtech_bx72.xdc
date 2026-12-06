@@ -19,6 +19,12 @@ set_property PACKAGE_PIN F13 [get_ports CH1]
 set_property IOSTANDARD LVCMOS33 [get_ports CH1]
 set_property PACKAGE_PIN E13 [get_ports CH2]
 set_property IOSTANDARD LVCMOS33 [get_ports CH2]
+set_property PACKAGE_PIN D14 [get_ports CH3]
+set_property IOSTANDARD LVCMOS33 [get_ports CH3]
+set_property PACKAGE_PIN F16 [get_ports CH4]
+set_property IOSTANDARD LVCMOS33 [get_ports CH4]
+set_property PACKAGE_PIN D20 [get_ports CH5]
+set_property IOSTANDARD LVCMOS33 [get_ports CH5]
 
 # Sygnały sterujące i dane RGMII RX (Bank 14 - LVCMOS33)
 set_property PACKAGE_PIN N15 [get_ports phy_rst_n]
@@ -38,3 +44,22 @@ set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_rxd[2]}]
 
 set_property PACKAGE_PIN P14 [get_ports {rgmii_rxd[3]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_rxd[3]}]
+
+# Sygnały sterujące i dane RGMII TX (Bank 14 - LVCMOS33)
+set_property PACKAGE_PIN V18 [get_ports rgmii_txc]
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_txc]
+
+set_property PACKAGE_PIN P17 [get_ports rgmii_tx_ctl]
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_tx_ctl]
+
+set_property PACKAGE_PIN R17 [get_ports {rgmii_txd[0]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_txd[0]}]
+
+set_property PACKAGE_PIN N17 [get_ports {rgmii_txd[1]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_txd[1]}]
+
+set_property PACKAGE_PIN P16 [get_ports {rgmii_txd[2]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_txd[2]}]
+
+set_property PACKAGE_PIN P15 [get_ports {rgmii_txd[3]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_txd[3]}]

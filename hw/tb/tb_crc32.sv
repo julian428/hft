@@ -1,10 +1,10 @@
 `timescale 1ns / 1ps
 
 module tb_crc32 ();
-  logic       aclk = 1'b0;
-  logic       t_valid = 1'b0;
-  logic       areset_n = 1'b1;
-  logic [7:0] t_data = '0;
+  logic        aclk = 1'b0;
+  logic        t_valid = 1'b0;
+  logic        areset_n = 1'b1;
+  logic [ 7:0] t_data = '0;
   logic [31:0] crc;
 
   crc32 dut (
@@ -12,7 +12,7 @@ module tb_crc32 ();
     .t_data  (t_data),
     .t_valid (t_valid),
     .areset_n(areset_n),
-    .crc(crc)
+    .crc     (crc)
   );
 
   always #4 aclk = ~aclk;
@@ -32,17 +32,17 @@ module tb_crc32 ();
     areset_n <= 1;
     for (int i = 0; i < 8; i++) begin
       @(posedge aclk);
-      t_data <= test_frame[i];
+      t_data  <= test_frame[i];
       t_valid <= 1;
     end
     @(posedge aclk);
-    t_data <= test_frame[8];
+    t_data  <= test_frame[8];
     t_valid <= 1;
 
     @(posedge aclk);
     t_valid <= 0;
     t_data  <= '0;
-    
+
     repeat (10) @(posedge aclk);
     areset_n <= 0;
   endtask
