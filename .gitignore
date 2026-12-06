@@ -35,3 +35,6 @@ build/
 # Pliki przebiegów
 *.sr
 *.vcd
+
+# pliki chwilowe
+temp/

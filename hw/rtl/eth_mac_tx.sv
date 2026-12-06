@@ -81,7 +81,7 @@ module eth_mac_tx (
   logic   [ 3:0] ifg_cnt = '0;
 
   // verilog_format: off
-  localparam [7:0] PREAMBLE_DATA [0:7] = {
+  localparam [7:0] PREAMBLE_DATA [0:7] = '{
     8'h55, 8'h55, 8'h55, 8'h55, 8'h55, 8'h55, 8'h55, 8'hD5
   };
   // verilog_format: on
@@ -151,7 +151,7 @@ module eth_mac_tx (
           tx_en        <= 1;
         end
         DATA: begin
-          byte_cnt <= byte_cnt + 1;
+          byte_cnt <= t_valid ? byte_cnt + 1 : byte_cnt;
           o_data   <= t_data;
           tx_en    <= 1;
         end

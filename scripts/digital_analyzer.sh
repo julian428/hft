@@ -70,4 +70,4 @@ if [ -n "$trigger_ch" ]; then
     set -- "$@" --triggers "${trigger_ch}=${trig_edge}" --wait-trigger
 fi
 
-echo "sigrok-cli $@"
+exec sigrok-cli "$@"

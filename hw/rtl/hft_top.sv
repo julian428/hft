@@ -1,16 +1,16 @@
 `timescale 1ns / 1ps
 
 module hft_top (
-  input  logic       sys_clk_50m,   // Pin Y18 (50 MHz)
-  output logic       phy_rst_n,     // Pin N15 (Reset PHY YT8531C)
+  input  logic sys_clk_50m,  // Pin Y18 (50 MHz)
+  output logic phy_rst_n,    // Pin N15 (Reset PHY YT8531C)
 
-  input  logic       rgmii_rxc,     // Pin V19 (125 MHz RX_CLK)
-  input  logic       rgmii_rx_ctl,  // Pin R14 (RX_DV)
-  input  logic [3:0] rgmii_rxd,     // Pins: P14, R16, R18, T18
+  input logic       rgmii_rxc,     // Pin V19 (125 MHz RX_CLK)
+  input logic       rgmii_rx_ctl,  // Pin R14 (RX_DV)
+  input logic [3:0] rgmii_rxd,     // Pins: P14, R16, R18, T18
 
-  output logic rgmii_txc, // Pin V18 (125MHz TX_CLK)
-  output logic rgmii_tx_ctl, // Pin P17 (TX_DV)
-  output logic [3:0] rgmii_txd, // Pins: R17, N17, P16, P15
+  output logic       rgmii_txc,     // Pin V18 (125MHz TX_CLK)
+  output logic       rgmii_tx_ctl,  // Pin P17 (TX_DV)
+  output logic [3:0] rgmii_txd,     // Pins: R17, N17, P16, P15
 
   output logic CH1,
   output logic CH2,
@@ -31,15 +31,15 @@ module hft_top (
   end
 
   logic       aclk;
-  
+
   logic [7:0] rx_data;
   logic       rx_valid;
   logic       rx_last;
 
   logic [7:0] tx_data;
-  logic tx_valid;
-  logic tx_last;
-  logic tx_ready;
+  logic       tx_valid;
+  logic       tx_last;
+  logic       tx_ready;
 
   eth_mac_rx u_eth_mac_rx (
     .rgmii_rxc   (rgmii_rxc),
@@ -53,8 +53,8 @@ module hft_top (
   );
 
   localparam [4:0] TX_TEST_DATA_LENGTH = 21;
-  localparam [7:0] TX_TEST_DATA [0:TX_TEST_DATA_LENGTH - 1'b1] = {
-    // verilog_format: off
+  localparam [7:0] TX_TEST_DATA[0:TX_TEST_DATA_LENGTH - 1'b1] = '{
+      // verilog_format: off
     8'hFF, 8'hFF, 8'hFF, 8'hFF, 8'hFF, 8'hFF, // Destination MAC
     8'h02, 8'h00, 8'h00, 8'h00, 8'h00, 8'h01, // Source MAC
     8'h88, 8'hB5, // EtherType (Experimental EtherType 1)
@@ -63,35 +63,32 @@ module hft_top (
   };
 
   logic [$clog2(TX_TEST_DATA_LENGTH):0] tx_count = '0;
-  
+
   always_comb begin
     tx_data = TX_TEST_DATA[tx_count];
     tx_last = tx_valid && (tx_count == TX_TEST_DATA_LENGTH - 1);
   end
-  
+
   always_ff @(posedge aclk) begin
-    if(!phy_rst_n) begin
-      tx_valid <= 0;
-      tx_count <= 0;
-    end else if(rx_last || tx_valid) begin
-      tx_valid <= tx_count < TX_TEST_DATA_LENGTH - 1;
+    if (phy_rst_n && (rx_last || tx_valid)) begin
+      tx_valid <= !(tx_ready && tx_count == TX_TEST_DATA_LENGTH - 1);
       tx_count <= tx_ready ? tx_count + 1 : tx_count;
     end else begin
-      tx_valid <= tx_ready && tx_count == TX_TEST_DATA_LENGTH - 1;
+      tx_valid <= 0;
       tx_count <= '0;
     end
   end
-  
+
   eth_mac_tx u_eth_mac_tx (
-    .aclk(aclk),
-    .t_valid(tx_valid),
-    .t_last(tx_last),
+    .aclk    (aclk),
+    .t_valid (tx_valid),
+    .t_last  (tx_last),
     .areset_n(phy_rst_n),
-    .t_data(tx_data),
-    .t_ready(tx_ready),
-    .tx_data(rgmii_txd),
-    .tx_ctl(rgmii_tx_ctl),
-    .tx_clk(rgmii_txc)
+    .t_data  (tx_data),
+    .t_ready (tx_ready),
+    .tx_data (rgmii_txd),
+    .tx_ctl  (rgmii_tx_ctl),
+    .tx_clk  (rgmii_txc)
   );
 
   digital_analyzer #(

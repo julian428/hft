@@ -28,6 +28,7 @@ module tb_crc32 ();
   // verilog_format: on
 
   task automatic send_frame(logic [7:0] test_frame[0:8]);
+    areset_n <= 0;
     @(posedge aclk);
     areset_n <= 1;
     for (int i = 0; i < 8; i++) begin
@@ -44,15 +45,26 @@ module tb_crc32 ();
     t_data  <= '0;
 
     repeat (10) @(posedge aclk);
-    areset_n <= 0;
   endtask
 
   initial begin
     repeat (10) @(posedge aclk);
     send_frame(test_frame1);
+    @(posedge aclk);
+    assert (crc === 32'hcbf43926)
+    else $error("Unexpected crc. Expected 0xCBF43926 got %08h.", crc);
+
     repeat (10) @(posedge aclk);
     send_frame(test_frame2);
+    @(posedge aclk);
+    assert (crc === 32'h314f7a13)
+    else $error("Unexpected crc. Expected 0x314F7A13 got %08h.", crc);
+
+    $display("All tests passed.");
+
     repeat (10) @(posedge aclk);
+
+    $finish;
   end
 
 endmodule
