@@ -62,29 +62,22 @@ module hft_top (
     // verilog_format: on
   };
 
-  logic tx_active = 0;
   logic [$clog2(TX_TEST_DATA_LENGTH):0] tx_count = '0;
   
   always_comb begin
-    
+    tx_data = TX_TEST_DATA[tx_count];
+    tx_last = tx_valid && (tx_count == TX_TEST_DATA_LENGTH - 1);
   end
   
   always_ff @(posedge aclk) begin
-    if(rx_last || tx_active) begin
-      tx_valid <= 1;
-      tx_active <= 1;
-      tx_data <= TX_TEST_DATA[tx_count];
-      tx_count <= tx_ready ? tx_count + 1 : tx_count;
-      tx_last <= tx_count < TX_TEST_DATA_LENGTH - 2 ? 1'b0 : 1'b1;
-      if(tx_count == TX_TEST_DATA_LENGTH - 1) begin
-        tx_valid <= 0;
-        tx_last <= 0;
-        tx_active <= 0;
-      end
-    end else begin
-      tx_active <= 0;
+    if(!phy_rst_n) begin
       tx_valid <= 0;
-      tx_last <= 0;
+      tx_count <= 0;
+    end else if(rx_last || tx_valid) begin
+      tx_valid <= tx_count < TX_TEST_DATA_LENGTH - 1;
+      tx_count <= tx_ready ? tx_count + 1 : tx_count;
+    end else begin
+      tx_valid <= tx_ready && tx_count == TX_TEST_DATA_LENGTH - 1;
       tx_count <= '0;
     end
   end
@@ -106,7 +99,7 @@ module hft_top (
   ) u_digital_analyzer (
     .aclk    (aclk),
     .t_data  ({3'b0, tx_ready, tx_valid, tx_last, rx_valid, rx_last}),
-    .t_valid (rx_valid || tx_valid || tx_active),
+    .t_valid (rx_valid || tx_valid),
     .areset_n(phy_rst_n),
 
     .CH1(CH1),
