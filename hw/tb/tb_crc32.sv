@@ -3,7 +3,6 @@
 module tb_crc32 ();
   logic       aclk = 1'b0;
   logic       t_valid = 1'b0;
-  logic       t_last = 1'b0;
   logic       areset_n = 1'b1;
   logic [7:0] t_data = '0;
   logic [31:0] crc;
@@ -13,19 +12,24 @@ module tb_crc32 ();
     .t_data  (t_data),
     .t_valid (t_valid),
     .areset_n(areset_n),
-    .t_last(t_last),
     .crc(crc)
   );
 
   always #4 aclk = ~aclk;
 
   // verilog_format: off
-  logic [7:0] test_frame[0:8] = '{
+  localparam [7:0] test_frame1[0:8] = '{
     8'h31, 8'h32, 8'h33, 8'h34, 8'h35, 8'h36, 8'h37, 8'h38, 8'h39
+  };
+  
+  localparam [7:0] test_frame2[0:8] = '{
+    8'h02, 8'h00, 8'h00, 8'h00, 8'h00, 8'h01, 8'hAA, 8'hBB, 8'hCC
   };
   // verilog_format: on
 
-  initial begin
+  task automatic send_frame(logic [7:0] test_frame[0:8]);
+    @(posedge aclk);
+    areset_n <= 1;
     for (int i = 0; i < 8; i++) begin
       @(posedge aclk);
       t_data <= test_frame[i];
@@ -34,15 +38,21 @@ module tb_crc32 ();
     @(posedge aclk);
     t_data <= test_frame[8];
     t_valid <= 1;
-    t_last <= 1;
 
     @(posedge aclk);
     t_valid <= 0;
     t_data  <= '0;
-    t_last <= 0;
     
     repeat (10) @(posedge aclk);
     areset_n <= 0;
+  endtask
+
+  initial begin
+    repeat (10) @(posedge aclk);
+    send_frame(test_frame1);
+    repeat (10) @(posedge aclk);
+    send_frame(test_frame2);
+    repeat (10) @(posedge aclk);
   end
 
 endmodule

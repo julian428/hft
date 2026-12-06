@@ -5,29 +5,30 @@ module crc32 #(
 ) (
   input logic aclk,
   input logic t_valid,
-  input logic t_last,
   input logic areset_n,
   input logic [7:0] t_data,
 
-  output logic [31:0] crc = 32'hFFFFFFFF
+  output logic [31:0] crc
 );
 
-logic odd = 1'b1;
+logic [31:0] crc_reg = 32'hFFFFFFFF;
+logic [31:0] crc_next;
 
 always_comb begin
+  crc_next = crc_reg;
   if(t_valid) begin
-    crc = crc ^ t_data;
+    crc_next = crc_reg ^ {24'h0, t_data};
     for(int i = 0; i < 8; i = i + 1) begin
-      odd = crc & 1;
-      crc = crc >> 1;
-      crc = odd ? crc ^ CRCPOLY : crc;      
+      if(crc_next & 1) crc_next = (crc_next  >> 1) ^ CRCPOLY;
+      else crc_next = crc_next >> 1;
     end
-  end
+  end else crc_next = crc_reg;
+  crc = ~crc_reg;
 end
 
 always_ff @(posedge aclk) begin
-  if(!areset_n) crc <= 32'hFFFFFFFF;
-  else if(t_last) crc <= ~crc;
+  if(!areset_n) crc_reg <= 32'hFFFFFFFF;
+  else if(t_valid) crc_reg <= crc_next;
 end
 
 endmodule
