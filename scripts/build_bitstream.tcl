@@ -35,6 +35,6 @@ opt_design
 place_design
 route_design
 
-file mkdir ./bitstreams
-write_bitstream -force ./bitstreams/${top_module}.bit
-puts "---> Wygenerowano bitstream: ./bitstreams/${top_module}.bit"
+file mkdir -p ./build
+write_bitstream -force ./build/${top_module}.bit
+puts "---> Generated bitstream: ./build/${top_module}.bit"
