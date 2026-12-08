@@ -1,4 +1,4 @@
-# Lokalny katalog roboczy Vivado (tworzony przez create_project.tcl)
+# Local Vivado work directory (created by create_project.tcl)
 vivado_work/
 *.xpr
 *.runs/
@@ -21,17 +21,20 @@ vivado_featurestore.json
 webtalk*
 usage_statistics_webtalk.*
 
-# Pliki binarne C++ / RISC-V
+# binary files C++ / RISC-V
 *.o
 *.out
 *.elf
 *.exe
 build/
 
-# Ignoruj pliki .bit poza dedykowanym folderem bitstreams/
+# Ignore .bit files and the build directory
 *.bit
-!bitstreams/*.bit
+build/
 
 # Pliki przebiegów
 *.sr
 *.vcd
+
+# temporary files
+temp/

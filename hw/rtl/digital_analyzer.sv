@@ -23,6 +23,9 @@ module digital_analyzer #(
   logic       slow_pulse = 1'b0;  // impuls co 25 cykli zegara aclk
   logic [4:0] slow_pulse_cnt = 5'd24;
 
+  logic       t_full;
+  assign t_ready = !t_full;
+
   always_ff @(posedge aclk) begin
     if (slow_pulse_cnt == 0) begin
       slow_pulse     <= 1'b1;
@@ -42,6 +45,7 @@ module digital_analyzer #(
     .t_valid (t_valid),
     .t_read  (slow_pulse),
 
+    .t_full(t_full),
     .o_data({CH8, CH7, CH6, CH5, CH4, CH3, CH2, CH1})
   );
 

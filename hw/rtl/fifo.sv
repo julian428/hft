@@ -34,10 +34,11 @@ module fifo #(
 
   always_ff @(posedge aclk) begin
     if (!areset_n) begin
-      wr_ptr    <= '0;
-      rd_ptr    <= '0;
-      last_read <= 1'b1;
-      o_data    <= 8'b0;
+      wr_ptr      <= '0;
+      rd_ptr      <= '0;
+      last_read   <= 1'b1;
+      o_data      <= 8'b0;
+      last_t_read <= 0;
     end else begin
       last_t_read <= t_read;
       if (t_valid && !t_full) begin
