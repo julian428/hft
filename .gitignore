@@ -20,6 +20,7 @@ clockInfo.txt
 vivado_featurestore.json
 webtalk*
 usage_statistics_webtalk.*
+*.logfile
 
 # binary files C++ / RISC-V
 *.o

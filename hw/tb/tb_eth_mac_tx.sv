@@ -75,10 +75,7 @@ module tb_eth_mac_tx ();
   int tx_count = 0;
   always @(posedge aclk or negedge aclk) begin
     #1
-    if (rgmii_ctl) begin
-      $display("[TB] wysłano pół Bajt %0d: 0x%01h", tx_count, rgmii_txd);
-      tx_count++;
-    end
+    if (rgmii_ctl) tx_count++;
   end
 
   initial begin
