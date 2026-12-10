@@ -25,6 +25,8 @@ set_property PACKAGE_PIN F16 [get_ports CH4]
 set_property IOSTANDARD LVCMOS33 [get_ports CH4]
 set_property PACKAGE_PIN D20 [get_ports CH5]
 set_property IOSTANDARD LVCMOS33 [get_ports CH5]
+set_property PACKAGE_PIN A18 [get_ports CH6]
+set_property IOSTANDARD LVCMOS33 [get_ports CH6]
 
 # Sygnały sterujące i dane RGMII RX (Bank 14 - LVCMOS33)
 set_property PACKAGE_PIN N15 [get_ports phy_rst_n]
