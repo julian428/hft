@@ -60,7 +60,7 @@ module tb_eth_mac_tx ();
     for (int i = 1; i < frame.size();) begin
       @(posedge aclk);
       if (t_ready) begin
-        if (i == frame.size()-1) t_last <= 1;
+        if (i == frame.size() - 1) t_last <= 1;
         t_data <= frame[i++];
       end
     end
@@ -68,14 +68,13 @@ module tb_eth_mac_tx ();
     @(posedge aclk);
     t_valid <= 0;
     t_last  <= 0;
-    
+
     wait (rgmii_ctl === 1'b0);
   endtask
 
   int tx_count = 0;
   always @(posedge aclk or negedge aclk) begin
-    #1
-    if (rgmii_ctl) tx_count++;
+    #1 if (rgmii_ctl) tx_count++;
   end
 
   initial begin
@@ -83,13 +82,15 @@ module tb_eth_mac_tx ();
 
     send_rgmii_frame(frame_small);
     assert (tx_count === 144)
-    else $error("Small frame failed! Unexpected half-byte count. Got %0d instead of 144.", tx_count);
+    else
+      $error("Small frame failed! Unexpected half-byte count. Got %0d instead of 144.", tx_count);
 
     tx_count = 0;
     @(posedge aclk);
     send_rgmii_frame(frame_large);
     assert (tx_count === 152)
-    else $error("Large frame failed! Unexpected half-byte count. Got %0d instead of 152.", tx_count);
+    else
+      $error("Large frame failed! Unexpected half-byte count. Got %0d instead of 152.", tx_count);
 
     $display("All tests passed.");
 
