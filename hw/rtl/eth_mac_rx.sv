@@ -1,16 +1,16 @@
 `timescale 1ns / 1ps
 
 module eth_mac_rx (
-  // Wejście RGMII z układu PHY YT8531C-CA
-  input logic       rgmii_rxc,     // Zegar 125 MHz z PHY (Pin V19)
-  input logic       rgmii_rx_ctl,  // Sygnał RX_DV (Pin R14)
-  input logic [3:0] rgmii_rxd,     // Dane DDR 4-bit (Piny P14, R16, R18, T18)
+  // RGMII input from PHY YT8531C-CA
+  input logic       rgmii_rxc,     // 125 MHz clock from PHY (Pin V19)
+  input logic       rgmii_rx_ctl,  // RX_DV signal (Pin R14)
+  input logic [3:0] rgmii_rxd,     // DDR 4-bit data (Pins P14, R16, R18, T18)
 
-  // Są takie śmieszne nazwy bo jednak bedziemy używać AXI4-Stream
-  output logic aclk,  // wyjściowy zbuforowany zegar 125MHz dla kolejnych modułów, pewnie FIFO.
+  output logic aclk,  // Buffored output clock (125MHz) for next modules
   output logic t_valid,  // data valid
-  output logic [7:0] t_data,  // dane
+  output logic [7:0] t_data,  // data
   output logic t_last,
+  output logic t_user,  // bad frame: 0 when crc correct, 1 when incorrect; valid only on t_last = 1
   input logic areset_n
 );
 
@@ -69,10 +69,6 @@ module eth_mac_rx (
   );
 
   logic ctl_er, ctl_ok;
-  assign ctl_er = ctl_dv ^ ctl_q2;
-  assign ctl_ok = ctl_dv && ~ctl_er;
-  assign t_last = t_valid && ~ctl_ok;
-
   logic [3:0] q1, q2;
 
   genvar i;
@@ -81,8 +77,8 @@ module eth_mac_rx (
       IDDR #(
         .DDR_CLK_EDGE("SAME_EDGE_PIPELINED")
       ) iddr_d (
-        .Q1(q1[i]),         // Dolny półbajt (bity 3:0)
-        .Q2(q2[i]),         // Górny półbajt (bity 7:4)
+        .Q1(q1[i]),
+        .Q2(q2[i]),
         .C (aclk),
         .CE(1'b1),
         .D (rgmii_rxd[i]),
@@ -92,13 +88,48 @@ module eth_mac_rx (
     end
   endgenerate
 
-  localparam [7:0] SFD = 8'hD5;
-  always_ff @(posedge aclk) begin
-    t_data <= {q2, q1};
+  logic [31:0] crc;
+  localparam [31:0] valid_sum = 32'h2144DF1C;
 
-    if (!mmcm_locked || !areset_n) t_valid <= 1'b0;
-    else if (ctl_ok && (t_data == SFD || t_valid)) t_valid <= 1'b1;
-    else t_valid <= 1'b0;
+  typedef enum logic [1:0] {
+    WAITING,
+    SFD,
+    RECEIVING
+  } state_t;
+
+  state_t       next_state;
+  state_t       state = WAITING;
+  logic   [7:0] t_data_next;
+
+  crc32 u_crc32 (
+    .aclk    (aclk),
+    .t_valid (ctl_ok && state != WAITING),
+    .areset_n(state != WAITING),
+    .t_data  (t_data_next),
+    .crc     (crc)
+  );
+
+  always_comb begin
+    t_data_next = {q2, q1};
+    ctl_er      = ctl_dv ^ ctl_q2;
+    ctl_ok      = ctl_dv && ~ctl_er;
+    t_valid     = mmcm_locked && areset_n && state == RECEIVING;
+    t_last      = t_valid && ~ctl_ok;
+
+    t_user      = t_last && (crc != valid_sum || ctl_er);
+
+    if (!mmcm_locked || !areset_n) next_state = WAITING;
+    else if (state == WAITING && t_data_next == 8'hD5 && ctl_ok) next_state = SFD;
+    else if (state == SFD && ctl_ok)
+      next_state =
+          RECEIVING;  // this delays the t_valid signal so that it doesn't go high on the SFD byte.
+    else if (state == RECEIVING && ctl_ok) next_state = RECEIVING;
+    else next_state = WAITING;
+  end
+
+  always_ff @(posedge aclk) begin
+    state  <= !mmcm_locked || !areset_n ? WAITING : next_state;
+    t_data <= t_data_next;
   end
 
 endmodule

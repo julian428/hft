@@ -16,7 +16,8 @@ module hft_top (
   output logic CH2,
   output logic CH3,
   output logic CH4,
-  output logic CH5
+  output logic CH5,
+  output logic CH6
 );
 
   // Wake up the PHY YT8531C-CA after it gets power (~20 ms)
@@ -35,6 +36,7 @@ module hft_top (
   logic [7:0] rx_data;
   logic       rx_valid;
   logic       rx_last;
+  logic       rx_user;
 
   logic [7:0] tx_data;
   logic       tx_valid;
@@ -49,18 +51,19 @@ module hft_top (
     .t_valid     (rx_valid),
     .t_data      (rx_data),
     .t_last      (rx_last),
+    .t_user      (rx_user),
     .areset_n    (phy_rst_n)
   );
 
   localparam [4:0] TX_TEST_DATA_LENGTH = 21;
+  // verilog_format: off
   localparam [7:0] TX_TEST_DATA[0:TX_TEST_DATA_LENGTH - 1'b1] = '{
-      // verilog_format: off
     8'hFF, 8'hFF, 8'hFF, 8'hFF, 8'hFF, 8'hFF, // Destination MAC
     8'h02, 8'h00, 8'h00, 8'h00, 8'h00, 8'h01, // Source MAC
     8'h88, 8'hB5, // EtherType (Experimental EtherType 1)
     8'h48, 8'h45, 8'h4C, 8'h4C, 8'h4F, 8'h3B, 8'h29 // Payload: HELLO;)
-    // verilog_format: on
   };
+  // verilog_format: on
 
   logic [$clog2(TX_TEST_DATA_LENGTH):0] tx_count = '0;
 
@@ -95,7 +98,7 @@ module hft_top (
     .MEMORY_SIZE(2048)
   ) u_digital_analyzer (
     .aclk    (aclk),
-    .t_data  ({3'b0, tx_ready, tx_valid, tx_last, rx_valid, rx_last}),
+    .t_data  ({2'b0, tx_ready, tx_valid, tx_last, rx_user, rx_valid, rx_last}),
     .t_valid (rx_valid || tx_valid),
     .areset_n(phy_rst_n),
 
@@ -103,7 +106,8 @@ module hft_top (
     .CH2(CH2),
     .CH3(CH3),
     .CH4(CH4),
-    .CH5(CH5)
+    .CH5(CH5),
+    .CH6(CH6)
   );
 
 endmodule
