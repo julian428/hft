@@ -1,5 +1,5 @@
-#include "ref_model/OrderBook.hpp"
-#include "ref_model/Types.hpp"
+#include "ref_model/OrderBook/OrderBook.hpp"
+#include "ref_model/OrderBook/Types.hpp"
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -104,7 +104,7 @@ auto OrderBook::Subtract(const ItchMessage &itch_msg) noexcept -> void {
   it->second.shares -= itch_msg.shares;
 
   const auto l2_content =
-      OrderBookL2Content{it->second.shares, it->second.price};
+      OrderBookL2Content{itch_msg.shares, it->second.price};
   const Operation operation{it->second.operation};
 
   if (operation == Operation::BUY) {
