@@ -22,7 +22,7 @@ auto TradingEngine::Process(
     UpdateRiskConfiguration(risk_conf.value());
   }
 
-  if (!_risk_configuration.is_valid || !_risk_configuration.trade_endable) {
+  if (!_risk_configuration.is_valid || !_risk_configuration.trade_enable) {
     return std::nullopt;
   }
 

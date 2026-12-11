@@ -16,6 +16,6 @@ struct RiskConfiguration {
   std::uint32_t max_position_shares{};
   std::uint32_t max_order_shares{};
   std::uint32_t min_order_shares{};
-  bool trade_endable{}; // positive enable
+  bool trade_enable{}; // positive enable
   bool is_valid{};
 };

@@ -9,9 +9,9 @@
 #include <utility>
 #include <vector>
 
-class TradinigEngineManager {
+class TradingEngineManager {
 public:
-  TradinigEngineManager(
+  TradingEngineManager(
       std::span<const std::pair<std::uint16_t, RiskConfiguration>>
           stock_id_and_risk_conf);
 
@@ -23,5 +23,5 @@ public:
                                const RiskConfiguration risk_conf) -> void;
 
 private:
-  std::vector<TradingEngine> _trading_engins;
+  std::vector<TradingEngine> _trading_engines;
 };
