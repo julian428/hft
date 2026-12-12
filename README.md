@@ -50,9 +50,6 @@ hft/
 ├── sw/                          # OPROGRAMOWANIE UKŁADOWE RISC-V (C / Asembler)
 │                                # Firmware dla Slow Path (obsługa sesji TCP, ryzyka i telemetrii)
 │
-├── bitstreams/                  # GOTOWE PLIKI KONFIGURACYJNE FPGA (.bit)
-│                                # Skompresowane pliki .bit gotowe do wgrania na płytkę Artix-7
-│
 ├── scripts/                     # SKRYPTY AUTOMATYZUJĄCE (Tcl / Batch / Shell)
 │   ├── create_project.tcl       # Generuje lokalny projekt Vivado w folderze ./vivado_work/
 │   ├── build_bitstream.tcl      # Kompiluje projekt bez otwierania GUI prosto do ./bitstreams/
@@ -60,15 +57,10 @@ hft/
 │   ├── win_create_gui.bat       # Skrypt dla Windows: tworzy i uruchamia projekt w Vivado GUI
 │   └── win_build_bit.bat        # Skrypt dla Windows: kompiluje plik .bit w trybie bezokienkowym
 │
-├── vivado_work/                 # LOKALNY FOLDER ROBOCZY VIVADO (Ignorowany przez Git!)
-│                                # Tu powstaje plik .xpr oraz pliki tymczasowe kompilacji i symulacji
-│
 ├── docs/                        # Dokumentacja
 │
 └── Makefile                     # Zestaw komend automatyzujących dla systemu Linux
 ```
-
-_Ważna zasada_: Katalog `vivado_work/` oraz pliki `.xpr` są celowo ignorowane przez .gitignore. Nigdy nie dodawaj ich do repozytorium. Projekt Vivado jest generowany lokalnie na każdym komputerze za pomocą skryptu `scripts/create_project.tcl`.
 
 ## 3. Setup Projektu
 
