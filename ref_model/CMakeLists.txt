@@ -8,7 +8,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(NAME OrderBook)
-add_library(${NAME}  src/OrderBook.cpp)
+FetchContent_Declare(
+    gtest
+    GIT_REPOSITORY  https://github.com/google/googletest
+    GIT_TAG         v1.18.0
+)
+enable_testing()
 
-target_include_directories(${NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_subdirectory(src)
+add_subdirectory(tests)

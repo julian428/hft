@@ -103,8 +103,7 @@ auto OrderBook::Subtract(const ItchMessage &itch_msg) noexcept -> void {
   }
   it->second.shares -= itch_msg.shares;
 
-  const auto l2_content =
-      OrderBookL2Content{itch_msg.shares, it->second.price};
+  const auto l2_content = OrderBookL2Content{itch_msg.shares, it->second.price};
   const Operation operation{it->second.operation};
 
   if (operation == Operation::BUY) {

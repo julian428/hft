@@ -42,10 +42,3 @@ struct BboUpdate {
   std::uint16_t stock_id;
   bool operator==(const BboUpdate &) const = default;
 };
-
-struct OrderCommand {
-  Price price;
-  std::uint32_t shares;
-  std::uint16_t stock_id;
-  Operation operation;
-};
