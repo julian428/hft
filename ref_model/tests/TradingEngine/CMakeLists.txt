@@ -1,6 +1,6 @@
 set(NAME TestTradingEngine)
 
-add_executable(${NAME} TestTradingEngine.cpp)
+add_executable(${NAME} TestTradingEngine.cpp TestTradingEngineManager.cpp)
 
 target_link_libraries(${NAME} PRIVATE GTest::gtest_main TradingEngine)
 

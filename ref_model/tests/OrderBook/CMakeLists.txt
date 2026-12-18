@@ -1,6 +1,6 @@
 set(NAME TestOrderBook)
 
-add_executable(${NAME} TestOrderBook.cpp)
+add_executable(${NAME} TestOrderBook.cpp TestOrderBookManager.cpp)
 
 target_link_libraries(${NAME} PRIVATE GTest::gtest_main OrderBook)
 
