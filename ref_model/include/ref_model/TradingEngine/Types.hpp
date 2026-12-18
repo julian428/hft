@@ -8,6 +8,7 @@ struct OrderRequest {
   std::uint32_t shares;
   std::uint16_t stock_id;
   Operation operation;
+  bool operator==(const OrderRequest &) const = default;
 };
 
 struct RiskConfiguration {

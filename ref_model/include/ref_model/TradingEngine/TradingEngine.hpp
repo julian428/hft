@@ -10,7 +10,7 @@ public:
 
   [[nodiscard]] auto
   Process(const BboUpdate &bbo_update,
-          const std::optional<RiskConfiguration> &risk_conf) noexcept
+          const std::optional<RiskConfiguration> &risk_conf=std::nullopt) noexcept
       -> std::optional<OrderRequest>;
 
   [[nodiscard]] auto GetFollowedStockId() const noexcept -> std::uint16_t;
