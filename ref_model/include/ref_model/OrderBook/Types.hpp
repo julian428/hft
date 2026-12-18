@@ -14,33 +14,48 @@ template <> struct std::hash<OrderId> {
   }
 };
 
+/**
+ * @brief Decoded NASDAQ ITCH 5.0 order-lifecycle message consumed by OrderBook.
+ */
 struct ItchMessage {
   enum class Type : std::uint8_t { ADD, EXECUTE, CANCEL, DELETE, REPLACE };
 
-  OrderId order_id = OrderId{0};
-  OrderId new_order_id = OrderId{0};
-  std::uint32_t shares{};
-  Price price = Price{0};
-  std::uint16_t stock_id{};
+  OrderId order_id{};     ///< Target order reference (original ID for REPLACE).
+  OrderId new_order_id{}; ///< Replacement order ID (used only for REPLACE).
+  std::uint32_t shares{}; ///< Order quantity or executed/cancelled delta.
+  Price price{};          ///< Limit price (used for ADD and REPLACE).
+  std::uint16_t stock_id{}; ///< ITCH stock locate identifier.
   Type type{};
-  Operation operation{};
+  Operation
+      operation{}; ///< Order side (used for ADD; REPLACE inherits from L3).
 };
 
+/**
+ * @brief Aggregated Level-2 price level entry (total volume at a single price).
+ */
 struct OrderBookL2Content {
   std::uint32_t shares{};
-  Price price = Price{0};
+  Price price{};
 };
 
+/**
+ * @brief Individual Level-3 order entry tracked by OrderId.
+ */
 struct OrderBookL3Content {
-  OrderId order_id = OrderId{0};
+  OrderId order_id{};
   std::uint32_t shares{};
-  Price price = Price{0};
+  Price price{};
   Operation operation{};
 };
 
+/**
+ * @brief Best Bid and Offer (top-of-book) snapshot emitted when BBO changes.
+ */
 struct BboUpdate {
-  std::pair<Price, std::uint32_t> best_bid = {Price{0}, 0}; // price / quantity
-  std::pair<Price, std::uint32_t> best_ask = {Price{0}, 0};
+  std::pair<Price, std::uint32_t>
+      best_bid{}; ///< Best bid {price, shares}; {0, 0} if empty.
+  std::pair<Price, std::uint32_t>
+      best_ask{}; ///< Best ask {price, shares}; {0, 0} if empty.
   std::uint16_t stock_id{};
   bool operator==(const BboUpdate &) const = default;
   friend std::ostream &operator<<(std::ostream &os,
