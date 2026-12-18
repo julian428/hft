@@ -42,7 +42,7 @@ public:
    * @param[in] risk_conf Candidate risk configuration (ignored if invalid).
    */
   auto UpdateRiskConfiguration(const std::uint16_t trading_engine_stock_id,
-                               const RiskConfiguration risk_conf) -> void;
+                               const RiskConfiguration &risk_conf) -> void;
 
 private:
   std::vector<TradingEngine> _trading_engines;

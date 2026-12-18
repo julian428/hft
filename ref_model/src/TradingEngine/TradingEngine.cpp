@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <optional>
 
-TradingEngine::TradingEngine(RiskConfiguration risk_conf,
+TradingEngine::TradingEngine(const RiskConfiguration &risk_conf,
                              std::uint16_t stock_to_follow)
     : _followed_stock(stock_to_follow) {
   _risk_configuration = risk_conf;

@@ -18,7 +18,8 @@ public:
    * checks fail).
    * @param[in] stock_to_follow Stock locate ID handled by this engine.
    */
-  TradingEngine(RiskConfiguration risk_conf, std::uint16_t stock_to_follow);
+  TradingEngine(const RiskConfiguration &risk_conf,
+                std::uint16_t stock_to_follow);
 
   /**
    * @brief Evaluates a BBO update and optionally applies a new risk

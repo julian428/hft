@@ -6,7 +6,7 @@ OrderBookManager::OrderBookManager(
     std::span<const std::uint16_t> stock_id_to_follow) {
   _order_books.reserve(stock_id_to_follow.size());
   for (auto stock_id : stock_id_to_follow) {
-    _order_books.emplace_back(OrderBook{stock_id});
+    _order_books.emplace_back(stock_id);
   }
 }
 
