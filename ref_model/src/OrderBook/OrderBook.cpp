@@ -1,5 +1,6 @@
 #include "ref_model/OrderBook/OrderBook.hpp"
 #include "ref_model/OrderBook/Types.hpp"
+#include "ref_model/Types.hpp"
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -134,7 +135,10 @@ auto OrderBook::Delete(const ItchMessage &itch_msg) noexcept -> void {
 
 auto OrderBook::Replace(const ItchMessage &itch_msg) noexcept -> void {
   auto it = _order_book.find(itch_msg.order_id);
-  if (it == _order_book.end()) {
+  if (it == _order_book.end() || itch_msg.shares == 0 ||
+      itch_msg.price == Price{0} ||
+      _order_book.contains(itch_msg.new_order_id) ||
+      itch_msg.new_order_id == itch_msg.order_id) {
     return;
   }
 
