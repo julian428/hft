@@ -39,5 +39,11 @@ if {[llength $tb_files] > 0} {
     add_files -fileset sim_1 $tb_files
 }
 
+# Dodaje pliki inicjalizacji pamieci (.mem) z sw/ (program dla RISCV)
+set mem_files [find_files "./sw" {*.mem}]
+if {[llength $mem_files] > 0} {
+    add_files -fileset sources_1 $mem_files
+}
+
 update_compile_order -fileset sources_1
 puts "---> Czysty projekt Vivado zostal utworzony w: $proj_dir/$proj_name.xpr"
